@@ -1,0 +1,9 @@
+{
+  "name": "jazz-freeze-repro",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Standalone reproduction of the jazz-tools local_batch_rows freeze",
+  "scripts": {
+    "wipe": "bash ./wipe.sh"
+  }
+}

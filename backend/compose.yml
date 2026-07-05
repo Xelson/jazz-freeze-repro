@@ -1,0 +1,77 @@
+# Self-contained reproducer stack.
+# Boots jazz-sync + inspector + one-shot seeder that pre-populates the deep
+# row-history on startup. After the seeder exits, the sync is left with the
+# bloated state and the Expo client (client/) can connect to it.
+#
+# Usage:
+#   cp .env.example .env    # secrets: generate with `openssl rand -hex 32`
+#   docker compose up -d
+#   # Wait ~2 min for the seeder to finish. Watch: `docker compose logs -f seeder`
+#   open http://localhost:${INSPECTOR_PORT:-9061}    # data explorer
+#
+# The Expo client in ../client points at ws://<host>:${JAZZ_SYNC_PORT:-9060}
+# and writes every 15 s into the same rows. Every write adds to the accumulated
+# chain and forces the sync into another round of `local_batch_rows` scans.
+
+name: jazz-freeze-repro
+
+services:
+  jazz-sync:
+    image: node:22-bookworm-slim
+    platform: linux/amd64  # jazz-napi ships no linux-arm64 binaries in alpha.51
+    command:
+      - sh
+      - -c
+      - >
+        corepack enable &&
+        pnpm dlx jazz-tools@2.0.0-alpha.51 server "${JAZZ_APP_ID:?}"
+        --port 1625
+        --data-dir /data
+        --backend-secret "${JAZZ_BACKEND_SECRET:?}"
+        --admin-secret "${JAZZ_ADMIN_SECRET:?}"
+        --allow-local-first-auth
+    environment:
+      RUST_LOG: "${JAZZ_SYNC_LOG_LEVEL:-info,jazz_tools=info}"
+    volumes:
+      - jazz-data:/data
+    ports:
+      - "${JAZZ_SYNC_PORT:-9060}:1625"
+
+  # Standalone Jazz v2 data-explorer mirrored from v2.inspector.jazz.tools and
+  # served over plain HTTP so it can reach the local (http) sync without the
+  # HTTPS mixed-content block. Point it at http://localhost:${JAZZ_SYNC_PORT}
+  # in its "Custom sync server" field.
+  inspector:
+    build:
+      context: ./inspector
+    ports:
+      - "${INSPECTOR_PORT:-9061}:80"
+
+  # Startup seeder. Runs ONCE per fresh volume: deploys the schema, ensures N
+  # synthetic user rows, hammers each row's `onlineTimeUpdatedAtMs` column with
+  # M writes to produce a deep history chain. Marks completion via a sentinel
+  # file in the volume so a `docker compose restart` doesn't re-seed.
+  seeder:
+    build:
+      context: ..
+      dockerfile: backend/seeder/Dockerfile
+    platform: linux/amd64
+    depends_on:
+      - jazz-sync
+    environment:
+      JAZZ_APP_ID: "${JAZZ_APP_ID:?}"
+      JAZZ_SERVER_URL: "http://jazz-sync:1625"
+      JAZZ_BACKEND_SECRET: "${JAZZ_BACKEND_SECRET:?}"
+      JAZZ_ADMIN_SECRET: "${JAZZ_ADMIN_SECRET:?}"
+      FLOOD_WRITES: "${FLOOD_WRITES:-10000}"
+      FLOOD_PARALLEL: "${FLOOD_PARALLEL:-25}"
+      FLOOD_USERS: "${FLOOD_USERS:-20}"
+    restart: "no"
+    # Sentinel file lives on a small named volume so the seeder can tell
+    # "already ran" from "empty fresh state" across container restarts.
+    volumes:
+      - seeder-state:/state
+
+volumes:
+  jazz-data:
+  seeder-state:

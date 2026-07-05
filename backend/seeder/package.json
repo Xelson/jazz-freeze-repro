@@ -1,0 +1,12 @@
+{
+  "name": "jazz-freeze-repro-seeder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jazz-tools": "2.0.0-alpha.51"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "protobufjs"]
+  }
+}
