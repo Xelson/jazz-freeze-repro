@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "jazz-tools": "2.0.0-alpha.51"
+    "jazz-tools": "2.0.0-alpha.53"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild", "protobufjs"]

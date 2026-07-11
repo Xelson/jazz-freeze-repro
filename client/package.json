@@ -13,8 +13,8 @@
     "expo": "~56.0.9",
     "expo-build-properties": "^57.0.3",
     "expo-secure-store": "^15.0.0",
-    "jazz-rn": "2.0.0-alpha.51",
-    "jazz-tools": "2.0.0-alpha.51",
+    "jazz-rn": "2.0.0-alpha.53",
+    "jazz-tools": "2.0.0-alpha.53",
     "react": "19.2.3",
     "react-native": "0.85.3",
     "react-native-get-random-values": "^1.11.0"

@@ -154,6 +154,27 @@ await Promise.all(Array.from({ length: parallel }, worker))
 
 const secs = (Date.now() - start) / 1000
 console.log(`\n✔ flood done: ${done}/${target} in ${secs.toFixed(1)}s (${failed} failed)`)
+
+// Wire chat → member → user relations so the client can query
+// `app.chats.include({ chat_membersViaChat: { user: true } })` and traverse
+// into each deep-history user row via an ArraySubqueryNode — the node the
+// production profile showed driving scan_history_row_batches. One chat + one
+// member per deep user.
+console.log(`▸ creating ${userIds.length} chats + members → deep users…`)
+for (let i = 0; i < userIds.length; i++) {
+	const suffix = i.toString(16).padStart(2, '0')
+	const chatId = `00000000-0000-4000-8001-0000000000${suffix}`
+	const memberId = `00000000-0000-4000-8002-0000000000${suffix}`
+	try {
+		await db.insert(app.chats, { title: `Chat ${i}` }, { id: chatId }).wait({ tier: 'edge' })
+		await db.insert(app.chat_members, { chatId, userId: userIds[i] }, { id: memberId }).wait({ tier: 'edge' })
+	}
+	catch (e) {
+		if (!String(e?.message ?? e).includes('already exists')) throw e
+	}
+}
+console.log(`✔ relations created.`)
+
 console.log(`▸ letting fate broadcasts settle…`)
 await sleep(8000)
 await context.shutdown()

@@ -18,11 +18,11 @@ importers:
         specifier: ^15.0.0
         version: 15.0.8(expo@56.0.14)
       jazz-rn:
-        specifier: file:./vendor/jazz-rn.tgz
-        version: file:vendor/jazz-rn.tgz(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
+        specifier: 2.0.0-alpha.53
+        version: 2.0.0-alpha.53(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
       jazz-tools:
-        specifier: 2.0.0-alpha.51
-        version: 2.0.0-alpha.51(expo-secure-store@15.0.8(expo@56.0.14))(expo@56.0.14)(jazz-rn@file:vendor/jazz-rn.tgz(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
+        specifier: 2.0.0-alpha.53
+        version: 2.0.0-alpha.53(expo-secure-store@15.0.8(expo@56.0.14))(expo@56.0.14)(jazz-rn@2.0.0-alpha.53(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
       react:
         specifier: 19.2.3
         version: 19.2.3
@@ -716,24 +716,24 @@ packages:
     resolution: {integrity: sha512-4aQzz9vgxcNXFfo/iyNgDDYfsU5XGKKxWxZopw0cVotHiW+U8IJbIxMaxsINs6bHhtkG3StKNPcOrn3eBuxKPw==}
     hasBin: true
 
-  '@garden-co/jazz-napi-darwin-arm64@2.0.0-alpha.51':
-    resolution: {integrity: sha512-kzpB7roSZ3Jn3gWHhr3xLoRhOMaWiRDLxii7hhyZE/RZtGp98X7m1nfbHlqxdP6eTL+SD0MY4g9wqDKBUVHCWA==}
+  '@garden-co/jazz-napi-darwin-arm64@2.0.0-alpha.53':
+    resolution: {integrity: sha512-CqDtWl9+coVdCvMfhA5vQR8ZiqCztLj0QLG9NKg96nqZ/ZTB7Pt4JPT4ipfUf3COtzzkPY5MU6lv5zk92Kdp4Q==}
     cpu: [arm64]
     os: [darwin]
 
-  '@garden-co/jazz-napi-darwin-x64@2.0.0-alpha.51':
-    resolution: {integrity: sha512-0Xs4oQ03mNYHb8OMOUCUBs/5c470UbYmJHZlpCXgxIOLGdQw9kaMMeVncWiX7BBpRdQQShdyVSDi6oO7FcjWVQ==}
+  '@garden-co/jazz-napi-darwin-x64@2.0.0-alpha.53':
+    resolution: {integrity: sha512-WpFZq5nBOAuL8chWTSzqqcYfcjki57ngmgN0+TrFHbARNtX+BFl5HepIsHceJaDxV6iid9XWu0lGzBMZ+5osYw==}
     cpu: [x64]
     os: [darwin]
 
-  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-alpha.51':
-    resolution: {integrity: sha512-IEOJbckq4otqVYuJVC6+qs6wpOv3yWoxjtj7oj6cHJJ/2euYewh3D7gx+ok4I7XQCkGX4RtmmuDr3FvnTjM26Q==}
+  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-alpha.53':
+    resolution: {integrity: sha512-4hnSynKd5nOhwoV3W4KfQ5BRcqLaiBghDZQJG5187QdUOBvoOssJaBdO8cvvEAKPW4/c1jShwk1WSO1aCI8rtQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-alpha.51':
-    resolution: {integrity: sha512-0UHykSpS4LfyFLMhle7yF7HYNLIwMA1pH5rnIQOM2Ii7SVsj+YJ0cGjn2V3ESVdzRBgHFzUQWPMuEmQWLVYOUA==}
+  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-alpha.53':
+    resolution: {integrity: sha512-TNPa9uHA29eq3q5LgaBP61D5ukLaSjcFGxcsMSMuFff5spXTMSFyo9YSeBe9DaLVQgdtmzjLgptOnZIVRXK0lw==}
     cpu: [x64]
     os: [win32]
 
@@ -1576,19 +1576,17 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  jazz-napi@2.0.0-alpha.51:
-    resolution: {integrity: sha512-MuOJS5vj2u9fzDEXziXjknBKD8GUIoFuzgiTfPh9J4DEHsci+ziRSXsg0UUAeo7Y3k9ShT6BTRl1tJQ4tDFLiA==}
+  jazz-napi@2.0.0-alpha.53:
+    resolution: {integrity: sha512-5+EEUoahaNA2d0IqvYDlmrx9bjhLjpvkbt5Nab+C09EeKGnJcz7JJbofC0xuJDe++9I7/8cnYps7YcAYjdK3Ug==}
 
-  jazz-rn@file:vendor/jazz-rn.tgz:
-    resolution: {integrity: sha512-rBt4NCl/3604DjYo5vLzr9jAyEAHtCMsH4hcZ4dLTbLZWz9oO8v42JNFTKta9R854KU5pLr7b+qkN+iCOz27WQ==, tarball: file:vendor/jazz-rn.tgz}
-    version: 2.0.0-alpha.51
+  jazz-rn@2.0.0-alpha.53:
+    resolution: {integrity: sha512-gXfl36EwuzklyeG9QIwiByESzKWBUslQG0ZOVlSKowrm90N3trWb6UO0BHaSrsM8cEoPiHiOGc+jdfA5mv4aRQ==}
     peerDependencies:
       react: '*'
       react-native: '*'
 
-  jazz-tools@2.0.0-alpha.51:
-    resolution: {integrity: sha512-S/1jIXEtLu/dyeFjJlwM33mlkF2ORIQ2cyGafSnQ7on4353Rz41qkfXLoaRVf5oZ2GC24WuDhOqsiZ/af2DeBQ==}
-    version: 2.0.0-alpha.51
+  jazz-tools@2.0.0-alpha.53:
+    resolution: {integrity: sha512-GSAt9axXPaZY3g0bZxEPeAmq/q4IWfJRdVMWmNYxLnaKzFHD3vYQf1y4VK9/ZAGCdabcxS8Im3dreISRHXkHSg==}
     engines: {node: '>=22.12'}
     hasBin: true
     peerDependencies:
@@ -1596,9 +1594,10 @@ packages:
       expo: '>=54'
       expo-crypto: '>=14.0.0'
       expo-secure-store: '>=14.0.0'
-      jazz-rn: 2.0.0-alpha.51
+      jazz-rn: 2.0.0-alpha.53
       react: '>=19'
       react-native: '>=0.76'
+      solid-js: '>=1.9.13'
       svelte: ^5.0.0
       vue: ^3.5.0
     peerDependenciesMeta:
@@ -1616,13 +1615,15 @@ packages:
         optional: true
       react-native:
         optional: true
+      solid-js:
+        optional: true
       svelte:
         optional: true
       vue:
         optional: true
 
-  jazz-wasm@2.0.0-alpha.51:
-    resolution: {integrity: sha512-eH9F8wKOhSdZ+nK8B/5h7PfDqRzXaJavWpSAAcSMJhn8GTaX+OvCf33aj8pKZiifIBDQPBbTs/hKunjp1e1CzA==}
+  jazz-wasm@2.0.0-alpha.53:
+    resolution: {integrity: sha512-0Aqnldh3pPvH582g4H2TtbycoFujBpnMpL4dcS0uhMRsBzr8ycIIi3GCWMP43Gn2DG5X5cutqpGqNKMzZbY6BQ==}
 
   jest-get-type@29.6.3:
     resolution: {integrity: sha512-zrteXnqYxfQh7l5FHyL38jL39di8H8rHoecLH3JNxH3BwOrBsNeabdap5e0I23lD4HHI8W5VFBZqG4Eaq5LNcw==}
@@ -3330,16 +3331,16 @@ snapshots:
       chalk: 4.1.2
       js-yaml: 4.3.0
 
-  '@garden-co/jazz-napi-darwin-arm64@2.0.0-alpha.51':
+  '@garden-co/jazz-napi-darwin-arm64@2.0.0-alpha.53':
     optional: true
 
-  '@garden-co/jazz-napi-darwin-x64@2.0.0-alpha.51':
+  '@garden-co/jazz-napi-darwin-x64@2.0.0-alpha.53':
     optional: true
 
-  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-alpha.51':
+  '@garden-co/jazz-napi-linux-x64-gnu@2.0.0-alpha.53':
     optional: true
 
-  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-alpha.51':
+  '@garden-co/jazz-napi-win32-x64-msvc@2.0.0-alpha.53':
     optional: true
 
   '@isaacs/ttlcache@1.4.1': {}
@@ -4232,21 +4233,21 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  jazz-napi@2.0.0-alpha.51:
+  jazz-napi@2.0.0-alpha.53:
     optionalDependencies:
-      '@garden-co/jazz-napi-darwin-arm64': 2.0.0-alpha.51
-      '@garden-co/jazz-napi-darwin-x64': 2.0.0-alpha.51
-      '@garden-co/jazz-napi-linux-x64-gnu': 2.0.0-alpha.51
-      '@garden-co/jazz-napi-win32-x64-msvc': 2.0.0-alpha.51
+      '@garden-co/jazz-napi-darwin-arm64': 2.0.0-alpha.53
+      '@garden-co/jazz-napi-darwin-x64': 2.0.0-alpha.53
+      '@garden-co/jazz-napi-linux-x64-gnu': 2.0.0-alpha.53
+      '@garden-co/jazz-napi-win32-x64-msvc': 2.0.0-alpha.53
     optional: true
 
-  jazz-rn@file:vendor/jazz-rn.tgz(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
+  jazz-rn@2.0.0-alpha.53(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
     dependencies:
       react: 19.2.3
       react-native: 0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3)
       uniffi-bindgen-react-native: 0.30.0-1
 
-  jazz-tools@2.0.0-alpha.51(expo-secure-store@15.0.8(expo@56.0.14))(expo@56.0.14)(jazz-rn@file:vendor/jazz-rn.tgz(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
+  jazz-tools@2.0.0-alpha.53(expo-secure-store@15.0.8(expo@56.0.14))(expo@56.0.14)(jazz-rn@2.0.0-alpha.53(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/exporter-logs-otlp-http': 0.216.0(@opentelemetry/api@1.9.1)
@@ -4257,7 +4258,7 @@ snapshots:
       '@scure/bip39': 2.2.0
       '@standard-schema/spec': 1.1.0
       esbuild: 0.27.7
-      jazz-wasm: 2.0.0-alpha.51
+      jazz-wasm: 2.0.0-alpha.53
       jose: 6.2.3
       json-schema-to-ts: 3.1.1
       pluralize-esm: 9.0.5
@@ -4265,12 +4266,12 @@ snapshots:
     optionalDependencies:
       expo: 56.0.14(@babel/core@7.29.7)(@expo/dom-webview@56.0.6)(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)(typescript@5.9.3)
       expo-secure-store: 15.0.8(expo@56.0.14)
-      jazz-napi: 2.0.0-alpha.51
-      jazz-rn: file:vendor/jazz-rn.tgz(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
+      jazz-napi: 2.0.0-alpha.53
+      jazz-rn: 2.0.0-alpha.53(react-native@0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
       react: 19.2.3
       react-native: 0.85.3(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.3)
 
-  jazz-wasm@2.0.0-alpha.51: {}
+  jazz-wasm@2.0.0-alpha.53: {}
 
   jest-get-type@29.6.3: {}
 

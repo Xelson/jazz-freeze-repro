@@ -6,15 +6,27 @@ import { defineApp, schema } from 'jazz-tools'
 // runtime; `defineApp` itself takes only the tables map.
 export const APP_ID = '69e59a01-5bb0-5329-b726-95019898ac78'
 
-// Minimal single-table schema. The bug is triggered by many updates to the SAME
-// row's SAME column — a deep history chain on one cell.
-// `users.onlineTimeUpdatedAtMs` mirrors the shape of the mobile heartbeat
-// action (`beatOnlineTime`) that surfaces the freeze in production usage.
+// Schema mirrors the messenger's chat → members → user shape. The freeze the
+// production profile captured runs through an `ArraySubqueryNode` — i.e. a
+// nested `.include()` over a relation — where the *included* `users` row has a
+// deep history chain (the `onlineTimeUpdatedAtMs` heartbeat). A flat query over
+// `users` alone never enters that node and never scans, so a single table isn't
+// enough to reproduce. We add a junction (`chat_members`) referencing both
+// `chats` and `users` so the client can query
+// `app.chats.include({ chat_membersViaChat: { user: true } })` and traverse
+// into each deep-history user row exactly as the chat-list query does.
 const tables = {
 	users: schema.table({
 		firstName: schema.string(),
 		onlineTimeMs: schema.int(),
 		onlineTimeUpdatedAtMs: schema.timestamp(),
+	}),
+	chats: schema.table({
+		title: schema.string(),
+	}),
+	chat_members: schema.table({
+		chatId: schema.ref('chats'),
+		userId: schema.ref('users'),
 	}),
 }
 

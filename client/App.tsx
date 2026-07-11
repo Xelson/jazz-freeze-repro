@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity } from 'react-native'
 
-import { app, getJazz, reconnectJazz, SYNC_URL } from './src/jazz'
+import { app, getJazz, SYNC_URL } from './src/jazz'
 
 // The RN client itself has to author the writes for the freeze to surface — a
 // server-side flooder produces broadcast fates that a receiving client handles
@@ -16,7 +16,7 @@ import { app, getJazz, reconnectJazz, SYNC_URL } from './src/jazz'
 // needing to kill and relaunch the app from outside.
 const TARGET_USER_ID = '00000000-0000-4000-8000-000000000000'
 const HEARTBEAT_INTERVAL_MS = 3_000
-const BURST_WRITES = 8_000
+const BURST_WRITES = 3_000
 const BURST_CONCURRENCY = 20
 const BURST_STATUS_EVERY = 250
 const STALL_THRESHOLD_MS = 300
@@ -35,8 +35,9 @@ export default function App() {
 	const [samples, setSamples] = useState<Sample[]>([])
 	const [maxStall, setMaxStall] = useState(0)
 	const [bursting, setBursting] = useState(false)
-	const [reconnecting, setReconnecting] = useState(false)
 	const [liveElapsedMs, setLiveElapsedMs] = useState<number | null>(null)
+	const [uptimeMs, setUptimeMs] = useState(0)
+	const [maxFreezeMs, setMaxFreezeMs] = useState(0)
 	const dbRef = useRef<Awaited<ReturnType<typeof getJazz>>['db'] | null>(null)
 
 	const addSample = useCallback((s: Sample) => {
@@ -64,9 +65,61 @@ export default function App() {
 	const ensureDb = useCallback(async () => {
 		if (dbRef.current !== null) return dbRef.current
 		const { db } = await getJazz()
-		await db.all(app.users.limit(1000), { tier: 'global' })
+		await db.all(app.users.limit(1000), { tier: 'edge' })
 		dbRef.current = db
 		return db
+	}, [])
+
+	// Free-running wall-clock timer, independent of any jazz operation. Ticks
+	// every 100 ms from mount. When the JS thread is blocked — e.g. QueryManager
+	// settling a deep-history row on load — the interval physically cannot fire,
+	// so the gap between two ticks balloons; `maxFreezeMs` records the worst gap.
+	// This makes a load-time freeze VISIBLE and quantified with no button press,
+	// exactly like the real app: open against an already-deep store and the UI
+	// timer stalls for seconds while the first query settles.
+	useEffect(() => {
+		const start = Date.now()
+		let last = start
+		const id = setInterval(() => {
+			const now = Date.now()
+			const gap = now - last
+			if (gap > 250) setMaxFreezeMs((m) => Math.max(m, gap))
+			last = now
+			setUptimeMs(now - start)
+		}, 100)
+		return () => clearInterval(id)
+	}, [])
+
+	// Auto-SUBSCRIBE on mount — NOT a one-shot read. `db.subscribeAll` opens a
+	// LIVE query that settles reactively. Unlike `db.all().wait()` (async, and on
+	// alpha.53 handled off the JS thread), a subscription's settle runs the
+	// QueryManager → settle_with_context → scan_history_row_batches path
+	// synchronously on the JS thread — exactly what the real app hit via its
+	// reatom cached queries. Over a deep-history row that scan blocks the thread,
+	// so the free-running timer above stalls on the initial settle (and again on
+	// every re-settle the heartbeat triggers).
+	useEffect(() => {
+		let unsub: (() => void) | null = null
+		void (async () => {
+			setStatus('subscribing (live query, settling deep rows)…')
+			try {
+				const { db } = await getJazz()
+				dbRef.current = db
+				// Query mirrors the messenger's chat-list: chats → members → the deep
+				// `users` row, via a nested `.include()`. This is the path that enters
+				// ArraySubqueryNode and scans scan_history_row_batches over the deep
+				// included row — unlike a flat `users` query, which never scans.
+				unsub = db.subscribeAll(
+					app.chats.include({ chat_membersViaChat: { user: true } }),
+					(delta) => setStatus(`subscription live • ${delta.all.length} chats (deep users included)`),
+					{ tier: 'edge' },
+				)
+			}
+			catch (e) {
+				setStatus(`SUBSCRIBE ERROR ${(e as Error)?.message ?? String(e)}`)
+			}
+		})()
+		return () => { if (unsub !== null) unsub() }
 	}, [])
 
 	// Heartbeat loop — same shape as the mobile app's `beatOnlineTime` action,
@@ -92,7 +145,7 @@ export default function App() {
 								onlineTimeMs: w0 % 1_000_000,
 								onlineTimeUpdatedAtMs: new Date(),
 							})
-							.wait({ tier: 'global' }))
+							.wait({ tier: 'edge' }))
 						const wms = Date.now() - w0
 						addSample({ kind: 'write', ms: wms, stall: wms > STALL_THRESHOLD_MS, at: w0 })
 
@@ -173,35 +226,6 @@ export default function App() {
 		}
 	}, [bursting, ensureDb, addSample])
 
-	// RECONNECT: tear down the client and open a fresh one — the fast repro
-	// trigger once a row's history is already deep. A real cold start/reconnect
-	// has to replay the whole backlog before the first op resolves; this
-	// reproduces that in-process, with the live timer above showing the freeze
-	// counting up in real time instead of a frozen UI.
-	const runReconnect = useCallback(async () => {
-		if (reconnecting) return
-		setReconnecting(true)
-		dbRef.current = null
-		setStatus('reconnecting…')
-		try {
-			await withLiveTimer(async () => {
-				const t0 = Date.now()
-				const { db } = await reconnectJazz()
-				dbRef.current = db
-				await db.all(app.users.limit(1000), { tier: 'global' })
-				const ms = Date.now() - t0
-				addSample({ kind: 'reconnect', ms, stall: ms > STALL_THRESHOLD_MS, at: t0 })
-				setStatus(`reconnected in ${ms} ms`)
-			})
-		}
-		catch (e) {
-			setStatus(`RECONNECT ERROR ${(e as Error)?.message ?? String(e)}`)
-		}
-		finally {
-			setReconnecting(false)
-		}
-	}, [reconnecting, addSample, withLiveTimer])
-
 	return (
 		<SafeAreaView style={styles.root}>
 			<StatusBar barStyle="light-content" />
@@ -209,6 +233,9 @@ export default function App() {
 			<Text style={styles.hint}>Sync: {SYNC_URL}</Text>
 			<Text style={styles.hint}>Target row: {TARGET_USER_ID.slice(0, 8)}…</Text>
 			<Text style={styles.hint}>Heartbeat interval: {HEARTBEAT_INTERVAL_MS / 1000} s</Text>
+
+			<Text style={styles.uptime}>⏱ uptime {(uptimeMs / 1000).toFixed(1)}s</Text>
+			<Text style={styles.freeze}>max freeze on timer: {maxFreezeMs} ms</Text>
 
 			<TouchableOpacity
 				onPress={() => setRunning((r) => !r)}
@@ -224,16 +251,6 @@ export default function App() {
 			>
 				<Text style={styles.buttonText}>
 					{bursting ? 'BURSTING…' : `BURST ${BURST_WRITES} writes`}
-				</Text>
-			</TouchableOpacity>
-
-			<TouchableOpacity
-				onPress={runReconnect}
-				disabled={reconnecting}
-				style={[styles.button, reconnecting ? styles.buttonDisabled : styles.buttonReconnect]}
-			>
-				<Text style={styles.buttonText}>
-					{reconnecting ? 'RECONNECTING…' : 'RECONNECT (fast repro trigger)'}
 				</Text>
 			</TouchableOpacity>
 
@@ -314,6 +331,19 @@ const styles = StyleSheet.create({
 	liveTimer: {
 		color: '#ff8a3d',
 		marginTop: 6,
+		fontSize: 15,
+		fontWeight: '700',
+	},
+	uptime: {
+		color: '#4ade80',
+		marginTop: 10,
+		fontSize: 26,
+		fontWeight: '800',
+		fontVariant: ['tabular-nums'],
+	},
+	freeze: {
+		color: '#ff4d4f',
+		marginTop: 2,
 		fontSize: 15,
 		fontWeight: '700',
 	},

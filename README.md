@@ -8,6 +8,36 @@ batch fate. Reproduces on the sync server AND on any `jazz-rn` client — same
 Rust core, same code path, every storage backend (RocksDB, SQLite, IndexedDB,
 in-memory).
 
+> ## ⏱️ UPDATE (2026-07-11): still broken on `2.0.0-alpha.53`, PR #1073 is not enough
+>
+> PR **#1073** added a persistent `batch_id → rows` index and removed the
+> `scan_row_locators` cross-row fan-out. It does **not** fix this: `local_batch_rows`
+> still falls through to `scan_history_row_batches` on the tick / fate-replay path.
+>
+> Reproduced on **alpha.53** (freshly built RN native): the client authors ~3000
+> updates to a single row (its own history), then on the **next app restart** the
+> runtime replays the accumulated batches and **freezes the JS thread for 37 s**
+> (also seen 2 s / 7 s / 20 s across restarts). Native `sample` of the 37 s freeze —
+> **26 170 samples (≈37 s)** on the JS/main thread:
+>
+> ```
+> batched_tick / immediate_tick
+>   └─ local_batch_rows
+>       └─ scan_history_row_batches            ~24 000 samples
+>           └─ decode_flat_history_row_with_codecs
+> ```
+>
+> The same scan also fires **during** the writes (author-side, `O(history depth)`
+> per write → `O(W²)` to author W writes to one row). A fresh client that RE-SYNCS
+> the identical data from the server does **not** freeze — only the client that
+> **authored** the deep history does (a receiver's pending set is empty). This
+> mirrors production: a presence heartbeat writing one row every 15 s overnight
+> (~2500 writes) hits the same freeze on cold start.
+>
+> **Steps (alpha.53):** `backend/` → `docker compose up -d` (creates the target row) ·
+> `client/` → `pnpm install && pnpm prebuild && pnpm ios` · tap **BURST 3000** ·
+> **restart the app** · watch `max freeze on timer` climb into seconds on startup.
+
 ## The bug
 
 A row updated many times accumulates a deep history chain. Processing a

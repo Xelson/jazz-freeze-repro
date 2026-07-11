@@ -18,13 +18,13 @@ name: jazz-freeze-repro
 services:
   jazz-sync:
     image: node:22-bookworm-slim
-    platform: linux/amd64  # jazz-napi ships no linux-arm64 binaries in alpha.51
+    platform: linux/amd64  # jazz-napi ships no linux-arm64 binaries in alpha.53
     command:
       - sh
       - -c
       - >
         corepack enable &&
-        pnpm dlx jazz-tools@2.0.0-alpha.51 server "${JAZZ_APP_ID:?}"
+        pnpm dlx jazz-tools@2.0.0-alpha.53 server "${JAZZ_APP_ID:?}"
         --port 1625
         --data-dir /data
         --backend-secret "${JAZZ_BACKEND_SECRET:?}"
